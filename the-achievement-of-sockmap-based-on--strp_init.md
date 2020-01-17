@@ -48,7 +48,7 @@ return strp_init(&psock->strp, sk, &cb);
 * }
 
 # 3、tcp callback flows
- ****sk_data_ready -->strp_read_sock -->sock->ops->read_sock(strp->sk, &desc, strp_recv)****
+** ****sk_data_ready -->strp_read_sock -->sock->ops->read_sock(strp->sk, &desc, strp_recv)******
 
 * void strp_data_ready(struct strparser *strp)
 * {
@@ -73,7 +73,7 @@ return strp_init(&psock->strp, sk, &cb);
 * else
 * return; 
 * }
-* **if (strp_read_sock(strp) == -ENOMEM)  **
+* ****if (strp_read_sock(strp) == -ENOMEM)  ****
 * queue_work(strp_wq, &strp->rx_work);
 * }
 *  
@@ -86,7 +86,7 @@ return strp_init(&psock->strp, sk, &cb);
 * desc.error = 0;
 * desc.count = 1; /* give more than one skb per call */
 * /* sk should be locked here, so okay to do read_sock */
-* **sock->ops->read_sock(strp->sk, &desc, strp_recv);  **
+*** **sock->ops->read_sock(strp->sk, &desc, strp_recv);  ****
 * desc.error = strp->cb.read_sock_done(strp, desc.error);  
 * return desc.error;
 * }
@@ -96,7 +96,7 @@ return strp_init(&psock->strp, sk, &cb);
 * {
 * struct strparser *strp = (struct strparser *)desc->arg.data;
 
-* return **__strp_recv**(desc, orig_skb, orig_offset, orig_len,
+* return ****__strp_recv****(desc, orig_skb, orig_offset, orig_len,
 * strp->sk->sk_rcvbuf, strp->sk->sk_rcvtimeo);
 * }
 
@@ -107,7 +107,7 @@ return strp_init(&psock->strp, sk, &cb);
 * len = (*strp->cb.parse_msg)(strp, head);
 * /* Give skb to upper layer */
 
-* **strp->cb.rcv_msg(strp, head);**
+* ****strp->cb.rcv_msg(strp, head);****
 
 * }
 
