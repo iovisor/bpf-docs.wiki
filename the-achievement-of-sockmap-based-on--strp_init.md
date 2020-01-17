@@ -3,24 +3,26 @@
 static int smap_init_sock(struct smap_psock *psock,
 struct sock *sk)
 {
-static const struct strp_callbacks cb = {
-.rcv_msg = smap_read_sock_strparser,   
-.parse_msg = smap_parse_func_strparser,
-.read_sock_done = smap_read_sock_done,
+
+* static const struct strp_callbacks cb = {
+
+* .rcv_msg = smap_read_sock_strparser,   
+* .parse_msg = smap_parse_func_strparser,
+* .read_sock_done = smap_read_sock_done,
 };
 return strp_init(&psock->strp, sk, &cb);
 }
 ## smap_init_sock
-static void smap_read_sock_strparser(struct strparser *strp,
-struct sk_buff *skb)
-{
-struct smap_psock *psock;
+* static void smap_read_sock_strparser(struct strparser *strp,
+* struct sk_buff *skb)
+* {
+* struct smap_psock *psock;
 
-rcu_read_lock();
-psock = container_of(strp, struct smap_psock, strp);
-smap_do_verdict(psock, skb);
-rcu_read_unlock();
-}
+* rcu_read_lock();
+* psock = container_of(strp, struct smap_psock, strp);
+* smap_do_verdict(psock, skb);
+* rcu_read_unlock();
+* }
 
 # 2、 strp_init 
  
@@ -45,7 +47,7 @@ strp->cb.abort_parser = cb->abort_parser ? : strp_abort_rx_strp;
 return 0;
 }
 
-# tcp callback flows
+# 3、tcp callback flows
  ****sk_data_ready -->strp_read_sock -->sock->ops->read_sock(strp->sk, &desc, strp_recv)****
 
 void strp_data_ready(struct strparser *strp)
@@ -104,22 +106,30 @@ size_t max_msg_size, long timeo)
 {
 len = (*strp->cb.parse_msg)(strp, head);
 /* Give skb to upper layer */
+
 **strp->cb.rcv_msg(strp, head);**
+
 }
 
 
 
 
 
-# timer
+# 4、timer
 
 static void strp_rx_msg_timeout(unsigned long arg)
 {
 struct strparser *strp = (struct strparser *)arg;
+
 /* Message assembly timed out */
+
 STRP_STATS_INCR(strp->stats.rx_msg_timeouts);
+
 lock_sock(strp->sk);
+
 strp->cb.abort_parser(strp, ETIMEDOUT);
+
 release_sock(strp->sk);
+
 }
 
